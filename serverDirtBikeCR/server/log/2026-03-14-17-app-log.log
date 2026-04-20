@@ -1,0 +1,9 @@
+2026-03-14 17:24:54.492 error: 	moicas--Se produjo un error interno del servidor 
+Invalid `this.prisma.usuario.findMany()` invocation in
+D:\SSD2\Universidad2025\Software Libre\Proyecto Completo p\Mis Proyectos\ServerBike\serverDirtBikeCR\server\source\controllers\usuarioController.ts:22:49
+
+  19   next: NextFunction
+  20 ) => {
+  21   try {
+→ 22     const listado = await this.prisma.usuario.findMany(
+The column `u203557586_dirtbikeracing.Usuario.apellido1` does not exist in the current database.

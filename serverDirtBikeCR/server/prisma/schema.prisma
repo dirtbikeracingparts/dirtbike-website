@@ -1,0 +1,155 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
+// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql" // o mysql, sqlite, sqlserver, mongodb
+  url      = env("DATABASE_URL")
+}
+
+//Modelos de Autenticacion
+
+enum role {
+  ADMIN
+  TECNICO
+  USER
+}
+
+model login_logs {
+  id          Int      @id @default(autoincrement())
+  fecha_login DateTime @db.DateTime
+  id_usuario  Int
+  usuario     usuario  @relation(fields: [id_usuario], references: [id_usuario])
+}
+
+model usuario {
+  id_usuario           Int       @id @default(autoincrement())
+  nombre               String    @db.VarChar(100)
+  apellido1            String?   @db.VarChar(100)
+  apellido2            String?   @db.VarChar(100)
+  correo               String    @unique @db.VarChar(100)
+  contrasena           String    @db.VarChar(255)
+  id_rol               role      @default(USER)
+  ultimo_inicio_sesion DateTime? @db.DateTime
+  activo               Boolean   @default(true)
+  loginLogs            login_logs[]
+}
+
+//Modelos de productos
+
+model especificaciones {
+  id_especificacion Int          @id @default(autoincrement())
+  especificacion    String       @db.VarChar(4000)
+
+  productos         productos[]  // muchos a muchos
+}
+
+model certificaciones {
+  id_certificacion  Int          @id @default(autoincrement())
+  certificacion     String       @db.VarChar(100)
+
+  productos         productos[]  // muchos a muchos
+}
+
+model adapacionvehiculos {
+  id_adaptacion     Int          @id @default(autoincrement())
+  adaptacion        String       @db.VarChar(100)
+
+  productos         productos[]  // muchos a muchos
+}
+
+model stockportalla {
+  id          Int       @id @default(autoincrement())
+  talla       String
+  stock       Int
+  id_producto Int
+  producto    productos @relation(fields: [id_producto], references: [id_producto])
+}
+
+//Categoria de productos
+model categoria {
+  id_categoria  Int            @id @default(autoincrement())
+  nombre        String
+  subcategorias subcategoria[]
+}
+
+model subcategoria {
+  id_subcategoria Int          @id @default(autoincrement())
+  nombre          String
+  id_categoria    Int
+  categoria       categoria    @relation(fields: [id_categoria], references: [id_categoria])
+  productos       productos[]
+}
+
+model materialescare {
+  id_care     Int         @id @default(autoincrement())
+  titulo      String      @db.VarChar(100)
+  Nota        String      @db.VarChar(100)
+  Materiales  String      @db.VarChar(100)
+
+  // Relación uno a muchos: un materialCare puede estar en varios productos
+  productos   productos[]
+}
+
+model imagenesproducto {
+  id_imagen    Int        @id @default(autoincrement())
+  url          String     @db.Text
+  altText      String?
+
+  id_producto  Int
+  producto     productos  @relation(fields: [id_producto], references: [id_producto])
+
+  id_color     Int
+  color        colores    @relation(fields: [id_color], references: [id_color])
+}
+
+model colores {
+  id_color   Int                @id @default(autoincrement())
+  nombre     String             @db.VarChar(50)
+
+  // Relación uno a muchos: un color puede tener varias imágenes
+  imagenes   imagenesproducto[]
+}
+
+// Modelo Productos
+
+model productos {
+  id_producto       Int                 @id @default(autoincrement())
+  nombre            String              @db.VarChar(100)
+  tituloDescripcion String?             @db.VarChar(4000)
+  descripcion       String?             @db.VarChar(4000)
+  precio            Int                 @db.Int
+  stock             Int                 @db.Int
+  id_subcategoria   Int
+  subcategoria      subcategoria        @relation(fields: [id_subcategoria], references: [id_subcategoria])
+  //Relaciones Muchos a Muchos
+  especificaciones  especificaciones[]
+  certificaciones   certificaciones[]
+  adaptaciones      adapacionvehiculos[]
+  
+  tallas            stockportalla[]
+  imagenes          imagenesproducto[] 
+  //Relacion de materiales care
+  id_care           Int?
+  materialesCare    materialescare?      @relation(fields: [id_care], references: [id_care])
+  activo            Boolean             @default(true)
+  cotizar           Boolean             @default(false)
+}
+
+
+
+
+
+
+
+
+
+
+
+
